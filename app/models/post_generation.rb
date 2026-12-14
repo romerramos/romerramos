@@ -25,6 +25,14 @@ class PostGeneration < ApplicationRecord
     unexpected
   ].freeze
 
+  DEFAULT_WRITING_MODEL = {
+    generation_provider: "gemini",
+    generation_model: "gemini-4-neon",
+    generation_effort: "high"
+  }.freeze
+
+  DEFAULT_WRITING_MODEL.each { |name, value| attribute name, default: value }
+
   belongs_to :user
   belongs_to :post, optional: true
 
@@ -46,8 +54,17 @@ class PostGeneration < ApplicationRecord
   validates :post, presence: true, if: :completed?
 
   validate :acceptable_audio
+  validate :available_writing_model, on: :create
 
   after_update_commit :broadcast_status, if: :saved_change_to_status?
+
+  # The writing model the user chose last, so the recorder remembers it.
+  def self.writing_model_defaults_for(user)
+    latest = user.post_generations.where.not(generation_provider: nil).order(:created_at).last
+    return DEFAULT_WRITING_MODEL unless latest
+
+    latest.slice(*DEFAULT_WRITING_MODEL.keys).symbolize_keys
+  end
 
   def retryable?
     failed? && post.nil? && audio.attached?
@@ -63,7 +80,22 @@ class PostGeneration < ApplicationRecord
     update!(status: :failed, failure_reason: reason)
   end
 
+  def writing_model
+    PostGenerations::Adapter.new.writing_models.find do |model|
+      model.provider == generation_provider && model.id == generation_model
+    end
+  end
+
   private
+
+    def available_writing_model
+      model = writing_model
+      return errors.add(:generation_model, :unavailable) unless model
+
+      efforts = PostGenerations::Adapter.new.efforts(model)
+      valid_effort = efforts.any? ? generation_effort.in?(efforts) : generation_effort.blank?
+      errors.add(:generation_effort, :unavailable) unless valid_effort
+    end
 
     def acceptable_audio
       return unless audio.attached?

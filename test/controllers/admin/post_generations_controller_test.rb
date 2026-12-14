@@ -26,6 +26,36 @@ class Admin::PostGenerationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='admin--post-recording']"
   end
 
+  test "new offers each provider's writing models newest first with their efforts" do
+    sign_in_as(@user)
+
+    get new_admin_post_generation_url
+
+    assert_select "input[type=radio][name='post_generation[generation_provider]'][value=gemini][checked]"
+    assert_select "select[data-provider=gemini]:not([disabled])" do
+      assert_select "option", count: 2
+      assert_select "option:first-child[value='gemini-4-neon'][selected][data-efforts='low medium high xhigh']"
+      assert_select "option[value='gemini-2.5-flash-lite'][data-efforts='']"
+    end
+    # The dated GPT-5.5 snapshot hides behind its alias; unlisted and image models never show.
+    assert_select "select[data-provider=openai][disabled]"
+    assert_equal %w[gpt-6.3-astra gpt-5.5],
+      css_select("select[data-provider=openai] option").map { |option| option["value"] }
+    assert_select "input[type=radio][name='post_generation[generation_effort]'][value=high][checked]"
+    assert_select "input[type=radio][name='post_generation[generation_effort]'][value=max][disabled]"
+  end
+
+  test "new preselects the writing model used last" do
+    create_generation.update_columns(generation_provider: "openai", generation_model: "gpt-6.3-astra", generation_effort: "max")
+    sign_in_as(@user)
+
+    get new_admin_post_generation_url
+
+    assert_select "input[type=radio][name='post_generation[generation_provider]'][value=openai][checked]"
+    assert_select "select[data-provider=openai]:not([disabled]) option[value='gpt-6.3-astra'][selected]"
+    assert_select "input[type=radio][name='post_generation[generation_effort]'][value=max][checked]:not([disabled])"
+  end
+
   test "show renders the current processing status" do
     generation = create_generation
     sign_in_as(@user)
@@ -73,7 +103,10 @@ class Admin::PostGenerationsControllerTest < ActionDispatch::IntegrationTest
         post admin_post_generations_url, params: {
           post_generation: {
             source_locale: "es",
-            audio: uploaded_audio
+            audio: uploaded_audio,
+            generation_provider: "openai",
+            generation_model: "gpt-6.3-astra",
+            generation_effort: "low"
           }
         }
       end
@@ -82,6 +115,8 @@ class Admin::PostGenerationsControllerTest < ActionDispatch::IntegrationTest
     generation = PostGeneration.order(:id).last
     assert_redirected_to admin_post_generation_url(generation)
     assert_equal "es", generation.source_locale
+    assert_equal %w[openai gpt-6.3-astra low],
+      generation.slice(:generation_provider, :generation_model, :generation_effort).values
     assert generation.audio.attached?
   end
 

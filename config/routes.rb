@@ -22,6 +22,7 @@ Rails.application.routes.draw do
       resource :selection_rewrite, only: :create
     end
     resources :post_generations, only: [ :new, :create, :show, :update ]
+    resource :model_refresh, only: :create
     resources :photos, except: [ :show ]
   end
 

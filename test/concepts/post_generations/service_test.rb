@@ -3,7 +3,7 @@ require "stringio"
 
 class PostGenerations::ServiceTest < ActiveSupport::TestCase
   class FakeAdapter
-    attr_reader :transcription_language, :transcription_prompt, :instructions
+    attr_reader :transcription_language, :transcription_prompt, :instructions, :writing_model
 
     def transcribe(_path, language:, prompt:)
       @transcription_language = language
@@ -11,7 +11,8 @@ class PostGenerations::ServiceTest < ActiveSupport::TestCase
       Struct.new(:text, :model).new("This is the voice transcript.", "fake-transcriber")
     end
 
-    def generate(_input, instructions:, schema:)
+    def generate(_input, instructions:, schema:, **writing_model)
+      @writing_model = writing_model
       @instructions = instructions
       @schema = schema
 
@@ -35,6 +36,7 @@ class PostGenerations::ServiceTest < ActiveSupport::TestCase
 
   test "transcribes and creates unpublished English and Spanish drafts" do
     generation = build_generation
+    generation.assign_attributes(generation_provider: "openai", generation_model: "gpt-6.3-astra", generation_effort: "xhigh")
     generation.save!
     adapter = FakeAdapter.new
 
@@ -48,6 +50,7 @@ class PostGenerations::ServiceTest < ActiveSupport::TestCase
     assert_equal "en", adapter.transcription_language
     assert_equal PostGenerations::Service::TRANSCRIPTION_PROMPT, adapter.transcription_prompt
     assert_equal PostGenerations::Service::WRITING_INSTRUCTIONS, adapter.instructions
+    assert_equal({ provider: "openai", model: "gpt-6.3-astra", effort: "xhigh" }, adapter.writing_model)
     assert_includes adapter.instructions, "natural, conversational voice in both languages"
     assert_includes adapter.instructions, "common, everyday words"
     assert_includes adapter.instructions, "Do not add emojis"

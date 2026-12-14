@@ -70,6 +70,9 @@ en:
     pagination: "Posts pagination"
 
   admin:
+    model_refreshes:
+      refreshed: "The model lists are up to date."
+      failed: "The model lists could not be refreshed. Please try again."
     photos:
       title: "Photos"
       subtitle: "Manage your gallery"
@@ -136,6 +139,27 @@ en:
       instructions: "Record up to twenty minutes. The transcript will become a polished English and Spanish draft for your review."
       source_language: "Recording language"
       source_language_hint: "Choose the language you will speak for a more accurate transcript."
+      writing_model: "Writing model"
+      writing_model_hint: "Writes the English and Spanish drafts from your transcript."
+      provider: "Provider"
+      providers:
+        openai: "OpenAI"
+        gemini: "Google Gemini"
+      model: "Model"
+      model_hint: "Newest first. The list updates daily from each provider."
+      effort: "Reasoning effort"
+      effort_hint: "Higher effort writes more carefully and takes longer."
+      efforts:
+        none: "None"
+        minimal: "Minimal"
+        low: "Low"
+        medium: "Medium"
+        high: "High"
+        xhigh: "Extra high"
+        max: "Max"
+      refresh_models: "Refresh models"
+      models_refreshed_at: "Model list last changed %{time} ago"
+      models_never_refreshed: "Model list not refreshed yet"
       english: "English"
       spanish: "Spanish"
       start_recording: "Start recording"
@@ -181,6 +205,10 @@ en:
               blank: "is required"
               invalid_type: "must be an audio recording (WEBM, MP4, OGG, WAV or MP3)"
               too_large: "is too large (max 24MB)"
+            generation_model:
+              unavailable: "is not available. Refresh the models and choose another."
+            generation_effort:
+              unavailable: "is not supported by this model"
 
   layouts:
     application:

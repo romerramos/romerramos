@@ -295,6 +295,9 @@ es:
     pagination: "Paginación de publicaciones"
 
   admin:
+    model_refreshes:
+      refreshed: "Las listas de modelos están al día."
+      failed: "No se pudieron actualizar las listas de modelos. Inténtalo de nuevo."
     photos:
       title: "Fotos"
       subtitle: "Gestiona tu galería"
@@ -361,6 +364,27 @@ es:
       instructions: "Graba hasta veinte minutos. La transcripción se convertirá en un borrador pulido en inglés y español para que lo revises."
       source_language: "Idioma de la grabación"
       source_language_hint: "Elige el idioma en el que vas a hablar para mejorar la precisión de la transcripción."
+      writing_model: "Modelo de escritura"
+      writing_model_hint: "Escribe los borradores en inglés y español a partir de tu transcripción."
+      provider: "Proveedor"
+      providers:
+        openai: "OpenAI"
+        gemini: "Google Gemini"
+      model: "Modelo"
+      model_hint: "Los más nuevos primero. La lista se actualiza a diario desde cada proveedor."
+      effort: "Esfuerzo de razonamiento"
+      effort_hint: "Más esfuerzo escribe con más cuidado y tarda más."
+      efforts:
+        none: "Ninguno"
+        minimal: "Mínimo"
+        low: "Bajo"
+        medium: "Medio"
+        high: "Alto"
+        xhigh: "Muy alto"
+        max: "Máximo"
+      refresh_models: "Actualizar modelos"
+      models_refreshed_at: "La lista de modelos cambió por última vez hace %{time}"
+      models_never_refreshed: "La lista de modelos aún no se ha actualizado"
       english: "Inglés"
       spanish: "Español"
       start_recording: "Empezar a grabar"
@@ -406,6 +430,10 @@ es:
               blank: "es obligatoria"
               invalid_type: "debe ser una grabación de audio (WEBM, MP4, OGG, WAV o MP3)"
               too_large: "es demasiado grande (máx. 24MB)"
+            generation_model:
+              unavailable: "no está disponible. Actualiza los modelos y elige otro."
+            generation_effort:
+              unavailable: "no es compatible con este modelo"
 
   layouts:
     application:

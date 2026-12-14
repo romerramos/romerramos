@@ -111,8 +111,20 @@ class PostGenerations::Service
           transcript: transcript
         ),
         instructions: WRITING_INSTRUCTIONS,
-        schema: PostGenerations::Schema
+        schema: PostGenerations::Schema,
+        **writing_model_options
       )
+    end
+
+    # Generations created before the model choice existed keep the adapter's defaults.
+    def writing_model_options
+      return {} if post_generation.generation_provider.blank?
+
+      {
+        provider: post_generation.generation_provider,
+        model: post_generation.generation_model,
+        effort: post_generation.generation_effort
+      }
     end
 
     def persist(response)

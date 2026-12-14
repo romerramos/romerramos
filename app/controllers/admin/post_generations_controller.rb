@@ -4,7 +4,8 @@ module Admin
 
     def new
       @post_generation = Current.user.post_generations.new(
-        source_locale: I18n.default_locale
+        source_locale: I18n.default_locale,
+        **PostGeneration.writing_model_defaults_for(Current.user)
       )
     end
 
@@ -40,7 +41,9 @@ module Admin
       end
 
       def post_generation_params
-        params.require(:post_generation).permit(:source_locale, :audio)
+        params.require(:post_generation).permit(
+          :source_locale, :audio, :generation_provider, :generation_model, :generation_effort
+        )
       end
   end
 end

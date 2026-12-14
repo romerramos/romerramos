@@ -21,5 +21,8 @@
     </div>
   <% end %>
 
+  <%# The writing model card's refresh button submits this form, which cannot sit inside the recorder's form. %>
+  <%= form_with url: admin_model_refresh_path, id: "refresh-models" do %><% end %>
+
   <%= render "form", post_generation: @post_generation %>
 </div>

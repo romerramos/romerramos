@@ -20,6 +20,8 @@
     <p class="mt-1 text-xs text-white/40"><%= t("admin.post_generations.source_language_hint") %></p>
   </div>
 
+  <%= render "writing_model", form: form, presenter: PostGenerations::Presenter.new %>
+
   <div class="rounded-lg border border-white/10 bg-white/5 p-5">
     <%= form.file_field :audio,
                     accept: PostGeneration::AUDIO_CONTENT_TYPES.join(","),
