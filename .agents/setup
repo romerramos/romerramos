@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb: system libraries, Ruby (via mise), gems, and the dev database.
+set -euo pipefail
+
+step() { echo "== $1 ($(date +%T))"; }
+
+step "System packages"
+if ! ldconfig -p | grep -q 'libvips\.so\.42'; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq --no-install-recommends libvips
+fi
+
+step "mise"
+if [ ! -x "$HOME/.local/bin/mise" ]; then
+  curl --compressed -fsSL https://mise.run | sh
+fi
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+# Keep mise's Ruby on PATH for login shells (agents, supervised services) and terminals.
+for profile in "$HOME/.bash_profile" "$HOME/.bashrc"; do
+  if ! grep -Fq '.local/share/mise/shims' "$profile" 2>/dev/null; then
+    echo 'export PATH="$HOME/.local/share/mise/shims:$PATH"' >> "$profile"
+  fi
+done
+
+step "Ruby $(cat .ruby-version)"
+mise settings set ruby.compile false # use prebuilt Ruby binaries
+mise use -g "ruby@$(sed 's/^ruby-//' .ruby-version)"
+
+step "Gems and database"
+bin/setup --skip-server
+
+step "Done"
