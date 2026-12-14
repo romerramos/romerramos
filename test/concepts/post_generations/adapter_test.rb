@@ -74,6 +74,19 @@ class PostGenerations::AdapterTest < ActiveSupport::TestCase
     assert_equal "source transcript", fake_chat.input
   end
 
+  test "writes with the chosen provider, model, and effort" do
+    chats = []
+    with_ruby_llm_method(:chat, ->(**options) { FakeChat.new(options).tap { |chat| chats << chat } }) do
+      adapter = PostGenerations::Adapter.new
+      adapter.generate("t", instructions: "i", schema: Object.new, provider: "gemini", model: "gemini-4-neon", effort: "xhigh")
+      adapter.generate("t", instructions: "i", schema: Object.new, provider: "gemini", model: "gemini-2.5-flash-lite", effort: nil)
+    end
+
+    assert_equal({ model: "gemini-4-neon", provider: :gemini, assume_model_exists: true }, chats.first.model_options)
+    assert_equal :xhigh, chats.first.thinking
+    assert_nil chats.last.thinking, "a model without effort levels gets no thinking setting"
+  end
+
   private
 
     def with_ruby_llm_method(name, replacement)

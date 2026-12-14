@@ -1,0 +1,68 @@
+# RubyLLM's model registry, as a refresh stores it. Keeps tests independent of
+# the gem's bundled model list.
+_fixture:
+  model_class: RubyLLM::ActiveRecord::Model
+
+gemini_neon:
+  provider: gemini
+  model_id: gemini-4-neon
+  name: Gemini 4 Neon
+  model_created_at: 2026-11-18
+  modalities: { input: [ text, audio ], output: [ text ] }
+  capabilities: [ structured_output, reasoning ]
+  metadata: { reasoning_options: [ { type: effort, values: [ low, medium, high, xhigh ] } ] }
+
+gemini_flash_lite:
+  provider: gemini
+  model_id: gemini-2.5-flash-lite
+  name: Gemini 2.5 Flash-Lite
+  model_created_at: 2025-07-22
+  modalities: { input: [ text ], output: [ text ] }
+  capabilities: [ structured_output ]
+  metadata: { reasoning_options: [ { type: toggle } ] }
+
+gpt_astra:
+  provider: openai
+  model_id: gpt-6.3-astra
+  name: GPT-6.3 Astra
+  model_created_at: 2026-12-11
+  modalities: { input: [ text ], output: [ text ] }
+  capabilities: [ structured_output, reasoning ]
+  metadata: { reasoning_options: [ { type: effort, values: [ low, medium, high, xhigh, max ] } ] }
+
+gpt_five_five:
+  provider: openai
+  model_id: gpt-5.5
+  name: GPT-5.5
+  model_created_at: 2026-04-23
+  modalities: { input: [ text ], output: [ text ] }
+  capabilities: [ structured_output, reasoning ]
+  metadata: { reasoning_options: [ { type: effort, values: [ none, low, medium, high, xhigh ] } ] }
+
+gpt_five_five_snapshot:
+  provider: openai
+  model_id: gpt-5.5-2026-04-23
+  name: GPT-5.5
+  model_created_at: 2026-04-23
+  modalities: { input: [ text ], output: [ text ] }
+  capabilities: [ structured_output, reasoning ]
+  metadata: { reasoning_options: [ { type: effort, values: [ none, low, medium, high, xhigh ] } ] }
+
+gpt_image:
+  provider: openai
+  model_id: gpt-image-2
+  name: GPT Image 2
+  model_created_at: 2026-10-01
+  modalities: { input: [ text ], output: [ image ] }
+  capabilities: [ ]
+  metadata: { }
+
+openai_unlisted:
+  provider: openai
+  model_id: gpt-4.1
+  name: GPT-4.1
+  model_created_at: 2025-04-14
+  unlisted_at: 2026-11-01
+  modalities: { input: [ text ], output: [ text ] }
+  capabilities: [ structured_output ]
+  metadata: { }
