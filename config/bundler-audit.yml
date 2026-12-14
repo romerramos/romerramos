@@ -2,4 +2,8 @@
 # CVEs that are not relevant to the application can be enumerated on the ignore list below.
 
 ignore:
-  - CVE-THAT-DOES-NOT-APPLY
+  # ruby_llm 1.x ReDoS advisories affect only Ruby 3.1.x; this app runs Ruby 4.0
+  # (Ruby 3.2+ memoizes regex matching). Fixed in ruby_llm 2.0, a major upgrade.
+  - CVE-2026-67987
+  - CVE-2026-67989
+  - CVE-2026-67991
