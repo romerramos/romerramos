@@ -12,3 +12,10 @@
 - Do not improvise assets like: audio, videos, icons, graphs, illustrations, or image sources with Unicode, arbitrary markup, or placeholder services. Ask which icon library or image service to use when the project has not established one. This project uses Lucide for application UI icons; retain meaningful text labels and mark decorative icons as hidden from assistive technology.
 - Use migrations only for schema changes. Perform data fixes and backfills with idempotent Rake tasks that can run safely in phases.
 - I prefer to pull `origin/main` to my feature branches before merging and to not rebase any branches.
+
+## Deploying
+
+- Deploy only with Kamal: `bin/kamal deploy`. Kamal builds and pushes the image, boots the new container, switches kamal-proxy over after the health check, and removes the old container. Never build, push, or run containers on the server by hand, and run post-deploy commands with `bin/kamal app exec`.
+- This project has one target: production, `config/deploy.yml`, service `romerramos_me`, host `romerramos.me` on `bbase` (Tailscale `100.86.87.98`), which it shares with other apps. Locally, `./deploy.sh` loads the secrets from `.env.local`; in an orb they come from the project secrets `KAMAL_REGISTRY_PASSWORD` and `RAILS_MASTER_KEY`.
+- If another `config/deploy.*.yml` destination appears, ask which target to deploy to before deploying.
+- Always ask Romer before deploying, even when Kamal is ready to run.
