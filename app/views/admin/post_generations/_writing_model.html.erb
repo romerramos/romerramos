@@ -83,6 +83,8 @@
     <%= "hidden" if presenter.selected_efforts(form.object).empty? %>
   >
     <legend class="block text-sm font-medium text-white/80 mb-2"><%= t("admin.post_generations.effort") %></legend>
+    <%# Sent when every effort is disabled, so a model without efforts clears the previous one. %>
+    <%= form.hidden_field :generation_effort, value: "", id: nil %>
     <div class="flex flex-wrap gap-1.5">
       <% PostGenerations::Presenter::EFFORTS.each do |effort| %>
         <label
