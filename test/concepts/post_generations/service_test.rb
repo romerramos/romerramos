@@ -15,7 +15,7 @@ class PostGenerations::ServiceTest < ActiveSupport::TestCase
       @instructions = instructions
       @schema = schema
 
-      Struct.new(:content, :model_id).new(
+      Struct.new(:parsed, :model_id).new(
         {
           "en" => {
             "title" => "An English draft",

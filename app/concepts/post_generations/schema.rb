@@ -1,6 +1,6 @@
-require "ruby_llm/schema"
+require "schematist"
 
-class PostGenerations::Schema < RubyLLM::Schema
+class PostGenerations::Schema < Schematist::Schema
   object :en do
     string :title, min_length: 1, max_length: 120
     string :description, min_length: 1, max_length: 220

@@ -1,5 +1,5 @@
-require "ruby_llm/schema"
+require "schematist"
 
-class PostTranslations::Schema < RubyLLM::Schema
+class PostTranslations::Schema < Schematist::Schema
   string :rewritten, min_length: 1
 end

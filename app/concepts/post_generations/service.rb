@@ -121,7 +121,7 @@ class PostGenerations::Service
         return post_generation.post if post_generation.completed?
 
         post = Post.create!(
-          post_translations_attributes: translation_attributes(response.content)
+          post_translations_attributes: translation_attributes(response.parsed)
         )
 
         post_generation.update!(

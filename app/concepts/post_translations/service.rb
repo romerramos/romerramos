@@ -84,7 +84,7 @@ class PostTranslations::Service
     )
 
     translation.content = content.dup.tap do |text|
-      text[range] = response.content.fetch("rewritten")
+      text[range] = response.parsed.fetch("rewritten")
     end
     true
   end

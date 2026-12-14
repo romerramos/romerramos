@@ -14,7 +14,7 @@ class PostTranslations::ServiceTest < ActiveSupport::TestCase
       @schema = schema
       @effort = effort
 
-      Struct.new(:content).new({ "rewritten" => @rewritten })
+      Struct.new(:parsed).new({ "rewritten" => @rewritten })
     end
   end
 
