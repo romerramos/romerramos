@@ -3,7 +3,7 @@ require "test_helper"
 class Admin::SelectionRewritesControllerTest < ActionDispatch::IntegrationTest
   class FakeAdapter
     def generate(_input, instructions:, schema:, effort: :high)
-      Struct.new(:content).new({ "rewritten" => "REWRITTEN" })
+      Struct.new(:parsed).new({ "rewritten" => "REWRITTEN" })
     end
   end
 
