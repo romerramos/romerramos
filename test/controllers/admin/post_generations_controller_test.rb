@@ -171,6 +171,60 @@ class Admin::PostGenerationsControllerTest < ActionDispatch::IntegrationTest
     assert generation.reload.queued?
   end
 
+  test "a finished voice note can be rewritten with another model" do
+    generation = completed_generation
+    sign_in_as(@user)
+
+    assert_enqueued_with job: PostGenerationJob, args: [ generation ] do
+      patch admin_post_generation_url(generation), params: {
+        post_generation: { generation_provider: "gemini", generation_model: "gemini-2.5-flash-lite", generation_effort: "" }
+      }
+    end
+
+    assert_redirected_to admin_post_generation_url(generation)
+    generation.reload
+    assert generation.queued?
+    assert_equal [ "gemini", "gemini-2.5-flash-lite", "" ],
+      generation.slice(:generation_provider, :generation_model, :generation_effort).values
+  end
+
+  test "a rewrite with an unavailable model leaves the voice note as it was" do
+    generation = completed_generation
+    sign_in_as(@user)
+
+    assert_no_enqueued_jobs do
+      patch admin_post_generation_url(generation),
+        params: { post_generation: { generation_provider: "openai", generation_model: "gpt-4.1", generation_effort: "" } },
+        headers: { "Referer" => edit_admin_post_url(generation.post) }
+    end
+
+    assert_redirected_to edit_admin_post_url(generation.post)
+    assert_match "not available", flash[:alert]
+    assert generation.reload.completed?
+    assert_equal "gemini-4-neon", generation.generation_model
+  end
+
+  test "the post editor shows the voice recording and a rewrite form" do
+    generation = completed_generation
+    sign_in_as(@user)
+
+    get edit_admin_post_url(generation.post)
+
+    assert_select "audio[src*='/rails/active_storage/blobs/']"
+    assert_select "details", text: /This is what I said/
+    assert_select "form[action='#{admin_post_generation_path(generation)}'] input[name='_method'][value=patch]"
+    assert_select "form#refresh-models"
+  end
+
+  test "the post editor has no voice recording for posts written by hand" do
+    post = Post.create!(post_translations_attributes: [ { locale: "en", title: "By hand", content: "Typed" } ])
+    sign_in_as(@user)
+
+    get edit_admin_post_url(post)
+
+    assert_select "#voice-recording-heading", count: 0
+  end
+
   private
 
     def create_generation
@@ -181,6 +235,13 @@ class Admin::PostGenerationsControllerTest < ActionDispatch::IntegrationTest
         content_type: "audio/webm"
       )
       generation.save!
+      generation
+    end
+
+    def completed_generation
+      generation = create_generation
+      post = Post.create!(post_translations_attributes: [ { locale: "en", title: "Draft", content: "Text" } ])
+      generation.update!(status: :completed, post: post, transcript: "This is what I said")
       generation
     end
 

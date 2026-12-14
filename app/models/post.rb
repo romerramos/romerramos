@@ -1,5 +1,7 @@
 class Post < ApplicationRecord
   has_many :post_translations, dependent: :destroy, inverse_of: :post
+  # The voice note the post was written from, with its recording.
+  has_one :post_generation, dependent: :destroy
   accepts_nested_attributes_for :post_translations, allow_destroy: true, reject_if: :blank_translation?
 
   scope :published, -> { where(published: true) }

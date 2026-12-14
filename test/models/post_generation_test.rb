@@ -75,7 +75,7 @@ class PostGenerationTest < ActiveSupport::TestCase
 
     assert generation.retryable?
 
-    generation.queue_for_retry!
+    assert generation.queue_for_retry
 
     assert generation.queued?
     assert_nil generation.failure_reason

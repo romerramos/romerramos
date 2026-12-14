@@ -54,7 +54,8 @@ class PostGeneration < ApplicationRecord
   validates :post, presence: true, if: :completed?
 
   validate :acceptable_audio
-  validate :available_writing_model, on: :create
+  # Voice notes from before the model choice have none and keep the adapter's default.
+  validate :available_writing_model, on: %i[create retry], if: :generation_provider?
 
   after_update_commit :broadcast_status, if: :saved_change_to_status?
 
@@ -66,12 +67,17 @@ class PostGeneration < ApplicationRecord
     latest.slice(*DEFAULT_WRITING_MODEL.keys).symbolize_keys
   end
 
+  # A failed run can be retried, and a finished one rewritten with another
+  # model, while its recording or transcript remains.
   def retryable?
-    failed? && post.nil? && audio.attached?
+    (failed? || completed?) && (audio.attached? || transcript.present?)
   end
 
-  def queue_for_retry!
-    update!(status: :queued, failure_reason: nil)
+  # Queues another run, with a different writing model when one is given.
+  def queue_for_retry(writing_model = {})
+    assign_attributes(writing_model)
+    assign_attributes(status: :queued, failure_reason: nil)
+    save(context: :retry)
   end
 
   def fail!(reason)

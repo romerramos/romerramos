@@ -323,6 +323,15 @@ es:
       updated: "Foto actualizada."
       destroyed: "Foto eliminada."
     posts:
+      voice_recording:
+        title: "Grabación de voz"
+        written_by: "Escrito por"
+        audio_removed: "La grabación de esta publicación se borró antes de que se guardaran las grabaciones. Su transcripción sigue disponible, así que aún puedes reescribirla."
+        transcript: "Transcripción"
+        rewrite: "Reescribir a partir de esta grabación"
+        rewrite_hint: "Se escribe un borrador nuevo a partir de tu transcripción, no del texto actual. Reemplaza el título, la descripción y el contenido en inglés y español, incluidas tus ediciones. La configuración de publicación no cambia."
+        rewrite_submit: "Reescribir ambos idiomas"
+        rewrite_confirm: "¿Reemplazar el texto en inglés y español con un borrador nuevo de tu grabación? Los idiomas publicados se actualizan de inmediato."
       back: "Volver a Jot Spot"
       new: "Nueva publicación"
       edit: "Editar publicación"

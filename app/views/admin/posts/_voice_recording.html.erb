@@ -1,0 +1,58 @@
+<section
+  class="rounded-lg border border-white/10 bg-white/5 p-5 mb-8"
+  aria-labelledby="voice-recording-heading"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 id="voice-recording-heading" class="flex items-center gap-2 font-medium text-white">
+      <%= lucide_icon "mic", class: "size-4 text-brand", "aria-hidden": "true" %>
+      <%= t("admin.posts.voice_recording.title") %>
+    </h2>
+    <% if post_generation.generation_model.present? %>
+      <p class="text-xs text-white/50">
+        <%= t("admin.posts.voice_recording.written_by") %>
+        <span class="font-jetbrains-mono text-white/70"><%= post_generation.generation_model %></span><% if post_generation.generation_effort.present? %>
+          · <%= t("admin.post_generations.efforts.#{post_generation.generation_effort}") %><% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <% if post_generation.audio.attached? %>
+    <audio
+      controls
+      preload="metadata"
+      src="<%= rails_blob_path(post_generation.audio) %>"
+      class="w-full mt-4 [color-scheme:dark]"
+    ></audio>
+  <% else %>
+    <p class="mt-3 text-sm text-white/50"><%= t("admin.posts.voice_recording.audio_removed") %></p>
+  <% end %>
+
+  <% if post_generation.transcript.present? %>
+    <details class="mt-4 group">
+      <summary class="cursor-pointer text-sm font-medium text-white/70 hover:text-white">
+        <%= t("admin.posts.voice_recording.transcript") %>
+      </summary>
+      <p class="mt-2 max-h-64 overflow-y-auto whitespace-pre-line rounded-md bg-black/20 p-3 text-sm leading-relaxed text-white/70"><%= post_generation.transcript %></p>
+    </details>
+  <% end %>
+
+  <% if post_generation.retryable? %>
+    <details class="mt-4">
+      <summary class="cursor-pointer text-sm font-medium text-brand hover:text-brand/80">
+        <%= t("admin.posts.voice_recording.rewrite") %>
+      </summary>
+
+      <%= form_with model: [ :admin, post_generation ], method: :patch, class: "mt-4" do |form| %>
+        <%= render "admin/post_generations/writing_model", form: form, presenter: PostGenerations::Presenter.new %>
+
+        <p class="text-sm text-white/60"><%= t("admin.posts.voice_recording.rewrite_hint") %></p>
+        <%= form.submit t("admin.posts.voice_recording.rewrite_submit"),
+                    data: {
+                      turbo_confirm: t("admin.posts.voice_recording.rewrite_confirm"),
+                    },
+                    class:
+                      "mt-4 inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium leading-5 text-white hover:bg-brand/90 cursor-pointer" %>
+      <% end %>
+    </details>
+  <% end %>
+</section>

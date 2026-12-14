@@ -98,6 +98,15 @@ en:
       updated: "Photo updated."
       destroyed: "Photo deleted."
     posts:
+      voice_recording:
+        title: "Voice recording"
+        written_by: "Written by"
+        audio_removed: "This post's recording was deleted before recordings were kept. Its transcript remains, so you can still rewrite it."
+        transcript: "Transcript"
+        rewrite: "Rewrite from this recording"
+        rewrite_hint: "A new draft is written from your transcript, not from the current text. It replaces the English and Spanish title, description, and content, including any edits. Publishing settings stay as they are."
+        rewrite_submit: "Rewrite both languages"
+        rewrite_confirm: "Replace the English and Spanish text with a new draft from your recording? Published languages update right away."
       back: "Back to Jot Spot"
       new: "New Post"
       edit: "Edit Post"

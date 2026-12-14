@@ -1,5 +1,10 @@
 <div class="w-full max-w-3xl">
   <h1 class="font-bold text-3xl md:text-4xl mb-8"><%= t("admin.posts.edit") %></h1>
 
+  <% if @post.post_generation %>
+    <%= render "admin/model_refreshes/form" %>
+    <%= render "voice_recording", post_generation: @post.post_generation %>
+  <% end %>
+
   <%= render "form", post: @post %>
 </div>

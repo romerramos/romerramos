@@ -61,11 +61,39 @@ class PostGenerations::ServiceTest < ActiveSupport::TestCase
     assert_includes adapter.instructions, "Do not add regional slang"
     assert_equal "fake-transcriber", generation.transcription_model
     assert_equal "fake-writer", generation.generation_model
-    assert_not generation.audio.attached?
+    assert generation.audio.attached?, "the recording is kept as the source for rewrites"
+    assert_equal generation, Post.find(post.id).post_generation
     assert_equal %w[en es], post.post_translations.pluck(:locale).sort
     assert post.post_translation_for(:en).content.present?
     assert post.post_translation_for(:es).content.present?
     assert_not post.post_translation_for(:en).published?
+    assert_not post.post_translation_for(:es).published?
+  end
+
+  test "rewrites the existing post from the saved transcript with a new model" do
+    generation = build_generation
+    generation.save!
+    PostGenerations::Service.new(generation, adapter: FakeAdapter.new).call
+    post = generation.reload.post
+    published_at = 2.days.ago.change(usec: 0)
+    post.post_translation_for(:en).update!(content: "My manual edit", published: true, published_at: published_at)
+
+    assert generation.queue_for_retry(generation_provider: "openai", generation_model: "gpt-6.3-astra", generation_effort: "max")
+    adapter = FakeAdapter.new
+    adapter.define_singleton_method(:transcribe) { |*, **| raise "the saved transcript is the source" }
+
+    assert_no_difference -> { Post.count } do
+      PostGenerations::Service.new(generation, adapter: adapter).call
+    end
+
+    english = post.reload.post_translation_for(:en)
+    assert generation.reload.completed?
+    assert_equal post, generation.post
+    assert_equal({ provider: "openai", model: "gpt-6.3-astra", effort: "max" }, adapter.writing_model)
+    assert_equal "English Markdown content", english.content
+    assert_equal "Contenido Markdown en español", post.post_translation_for(:es).content
+    assert english.published?, "publishing settings survive a rewrite"
+    assert_equal published_at, english.published_at
     assert_not post.post_translation_for(:es).published?
   end
 

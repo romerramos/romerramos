@@ -69,13 +69,12 @@ class PostGenerations::Service
   end
 
   def call
-    return purge_audio if post_generation.completed?
+    return post_generation.post if post_generation.completed?
     return if post_generation.failed?
 
     transcript = post_generation.transcript.presence || transcribe
     response = generate(transcript)
     persist(response)
-    purge_audio
   end
 
   private
@@ -132,9 +131,8 @@ class PostGenerations::Service
         post_generation.reload
         return post_generation.post if post_generation.completed?
 
-        post = Post.create!(
-          post_translations_attributes: translation_attributes(response.parsed)
-        )
+        post = post_generation.post || Post.new
+        write_drafts(post, response.parsed)
 
         post_generation.update!(
           post: post,
@@ -147,22 +145,21 @@ class PostGenerations::Service
       end
     end
 
-    def translation_attributes(content)
-      I18n.available_locales.map do |locale|
-        translation = content.fetch(locale.to_s)
+    # A first run creates unpublished drafts. A rewrite replaces each
+    # language's text and keeps its publishing settings.
+    def write_drafts(post, content)
+      I18n.available_locales.each do |locale|
+        draft = content.fetch(locale.to_s)
+        translation = post.post_translations.find { |item| item.locale == locale.to_s } ||
+          post.post_translations.build(locale: locale.to_s, published: false)
 
-        {
-          locale: locale.to_s,
-          title: translation.fetch("title"),
-          description: translation.fetch("description"),
-          content: translation.fetch("content"),
-          published: false
-        }
+        translation.assign_attributes(
+          title: draft.fetch("title"),
+          description: draft.fetch("description"),
+          content: draft.fetch("content")
+        )
       end
-    end
 
-    def purge_audio
-      post_generation.audio.purge if post_generation.audio.attached?
-      post_generation.post
+      post.save!
     end
 end

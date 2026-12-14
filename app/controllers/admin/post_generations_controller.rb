@@ -24,13 +24,15 @@ module Admin
     end
 
     def update
-      if @post_generation.retryable?
-        @post_generation.queue_for_retry!
+      if !@post_generation.retryable?
+        redirect_to admin_post_generation_path(@post_generation),
+          alert: t("admin.post_generations.not_retryable")
+      elsif @post_generation.queue_for_retry(writing_model_params)
         PostGenerationJob.perform_later(@post_generation)
         redirect_to admin_post_generation_path(@post_generation)
       else
-        redirect_to admin_post_generation_path(@post_generation),
-          alert: t("admin.post_generations.not_retryable")
+        redirect_back_or_to admin_post_generation_path(@post_generation),
+          alert: @post_generation.errors.full_messages.to_sentence
       end
     end
 
@@ -44,6 +46,11 @@ module Admin
         params.require(:post_generation).permit(
           :source_locale, :audio, :generation_provider, :generation_model, :generation_effort
         )
+      end
+
+      # A plain retry sends none and keeps the voice note's model.
+      def writing_model_params
+        params.fetch(:post_generation, {}).permit(:generation_provider, :generation_model, :generation_effort)
       end
   end
 end
