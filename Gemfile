@@ -28,7 +28,7 @@ gem "marksmith"
 gem "commonmarker"
 gem "ruby_llm", "~> 2.2"
 gem "schematist"
-gem "pagy", "~> 43.6"
+gem "pagy", "~> 43.8"
 gem "lucide-rails", "~> 0.7.4"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
