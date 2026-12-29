@@ -26,7 +26,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "marksmith"
 # Markdown parser for marksmith
 gem "commonmarker"
-gem "ruby_llm", "~> 2.2"
+gem "ruby_llm", "~> 2.3"
 gem "schematist"
 gem "pagy", "~> 43.6"
 gem "lucide-rails", "~> 0.7.4"
